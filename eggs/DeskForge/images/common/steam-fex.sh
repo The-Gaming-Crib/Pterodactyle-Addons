@@ -116,4 +116,27 @@ fi
 unset LD_PRELOAD NSS_WRAPPER_PASSWD NSS_WRAPPER_GROUP
 # New FEX releases renamed FEXInterpreter to FEX. FEXBash treats its argument as a script file name, so call FEX directly.
 FEXBIN=$(command -v FEX || command -v FEXInterpreter)
-exec "$FEXBIN" /usr/bin/bash -c "'$S/steam.sh' -no-cef-sandbox -cef-disable-gpu -cef-disable-gpu-compositing"
+# Steam's browser (steamwebhelper, Chromium) crashes in a loop in containers whose /dev/shm is small (Docker default 64 MB).
+# We cannot resize it from inside, but with user namespaces we can mount a private 2 GB tmpfs over it for Steam only,
+# keeping the same uid. Only used if a dry run works, so it can never stop Steam from starting.
+WRAP=()
+SHM_MB=$(df -m /dev/shm 2>/dev/null | awk 'NR==2{print $2}')
+if [ "${SHM_MB:-0}" -lt 1024 ] && command -v unshare >/dev/null 2>&1; then
+  MU="mount -t tmpfs -o size=2g tmpfs /dev/shm && exec unshare --user --map-user=$(id -u) --map-group=$(id -g)"
+  if unshare --user --map-root-user --mount sh -c "$MU true" >/dev/null 2>&1; then
+    WRAP=(unshare --user --map-root-user --mount sh -c "$MU \"\$@\"" sh)
+    echo "Steam: using a private 2 GB /dev/shm (was ${SHM_MB} MB)"
+  else echo "Steam: /dev/shm is ${SHM_MB} MB and a private one could not be mounted (user namespaces blocked on this node?)"; fi
+fi
+# Diagnostics: ~/Desktop/steam-diagnostics.txt is refreshed every 20s for 5 minutes. Open it and screenshot it if Steam misbehaves.
+DIAG="$HOME/Desktop/steam-diagnostics.txt"
+( sleep 40
+  for i in $(seq 1 15); do
+    { echo "== $(date) =="; echo "--- shm (outside Steam's private mount)"; df -h /dev/shm 2>&1
+      echo "--- Steam processes"; ps -eo pid,etime,rss,args 2>/dev/null | grep -i -E 'steamwebhelper|/steam( |$)' | grep -v grep | cut -c1-150 | head -12
+      echo "--- windows"; DISPLAY="${DISPLAY:-:1}" python3 "$FW" --list 2>&1 | head -12
+      for f in webhelper.txt webhelper_gpu.txt cef_log.txt; do echo "--- $f"; tail -20 "$S/logs/$f" 2>&1 | cut -c1-200; done
+      echo "--- dumps"; ls -la /tmp/dumps 2>&1 | tail -5
+    } > "$DIAG.tmp" 2>&1; mv -f "$DIAG.tmp" "$DIAG"; sleep 20
+  done ) &
+exec "${WRAP[@]}" "$FEXBIN" /usr/bin/bash -c "'$S/steam.sh' -no-cef-sandbox -cef-disable-gpu -cef-disable-gpu-compositing"

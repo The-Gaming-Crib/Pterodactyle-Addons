@@ -25,6 +25,15 @@ Safest setup: `Access = ssh`, then `ssh -p PORT -L 5901:localhost:5901 container
 
 Status: untested. RDP depends on the distro shipping a FreeRDP shadow server; images without it print a warning and still serve VNC/SSH.
 
+## Node requirements (Steam and Minecraft multiplayer)
+
+- **Steam** needs user namespaces inside the container: `user.max_user_namespaces` > 0, `kernel.apparmor_restrict_unprivileged_userns=0`,
+  a Docker seccomp profile that allows `unshare/clone/mount/...` (daemon `seccomp-profile`), and an AppArmor `docker-default` that allows mounts.
+  Without them Steam stops with "requires user namespaces". Steam also drops a `~/Desktop/steam-diagnostics.txt` for 5 minutes after start.
+- **Minecraft multiplayer**: a node-wide `nat PREROUTING ... --dport 25565 -j REDIRECT` rule (port forwarders / proxies) has no interface match, so it also
+  catches connections *from containers to the internet* on that port (Hypixel etc. time out). Exempt the Pterodactyl bridge with
+  `iptables -t nat -I PREROUTING 1 -i pterodactyl0 -j RETURN` (or add `-i <public iface>` to the REDIRECT rules).
+
 ## Root inside the desktop
 
 Open a terminal in the desktop and run `sudo -i` (or `sudo <command>`, or just `root`). You get a root shell in a private copy of the OS built with `proot`, so `apt`/`pacman`/`dnf`/`apk` installs work. The first use copies the OS into `~/.rootfs` (one time, takes a minute). Installed packages survive restarts. It is root only inside that sandbox and has no access to the host or other servers.
