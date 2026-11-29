@@ -9,7 +9,17 @@ if [ "$(getent passwd "$UID_" | cut -d: -f1)" != "container" ]; then
   TMPF="$HOME/.passwd.df"
   if { echo "$ENTRY"; cat /etc/passwd; } > "$TMPF" 2>/dev/null && cat "$TMPF" > /etc/passwd 2>/dev/null; then :
   elif echo "$ENTRY" >> /etc/passwd 2>/dev/null; then :
-  else echo "WARNING: cannot write /etc/passwd (uid $UID_ has no user entry); desktop may fail"; fi
+  else
+    # Read-only root filesystem: fake the user with nss_wrapper (passwd/group copies kept in the home folder).
+    NSSLIB=$(ls /usr/lib/*/libnss_wrapper.so /usr/lib/libnss_wrapper.so /usr/lib64/libnss_wrapper.so 2>/dev/null | head -1)
+    if [ -n "$NSSLIB" ]; then
+      mkdir -p "$HOME/.nss"
+      { echo "$ENTRY"; grep -v ":x:$UID_:" /etc/passwd; } > "$HOME/.nss/passwd"
+      { echo "container:x:$GID_:"; grep -v ":x:$GID_:" /etc/group; } > "$HOME/.nss/group"
+      export NSS_WRAPPER_PASSWD="$HOME/.nss/passwd" NSS_WRAPPER_GROUP="$HOME/.nss/group" LD_PRELOAD="$NSSLIB${LD_PRELOAD:+:$LD_PRELOAD}"
+      echo "Read-only /etc: using nss_wrapper for user entry"
+    else echo "WARNING: cannot write /etc/passwd and nss_wrapper missing (uid $UID_ has no user entry); desktop may fail"; fi
+  fi
   rm -f "$TMPF"
 fi
 getent group "$GID_" >/dev/null 2>&1 || echo "container:x:$GID_:" >> /etc/group 2>/dev/null
