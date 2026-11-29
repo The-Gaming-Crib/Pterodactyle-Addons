@@ -25,7 +25,20 @@ Safest setup: `Access = ssh`, then `ssh -p PORT -L 5901:localhost:5901 container
 
 Status: untested. RDP depends on the distro shipping a FreeRDP shadow server; images without it print a warning and still serve VNC/SSH.
 
+## One-command node setup
+
+Run once on every Wings node that hosts DeskForge (as root / with sudo). It sets up everything in the section below and survives reboots and Docker restarts:
+
+```
+curl -fsSL https://raw.githubusercontent.com/The-Gaming-Crib/Pterodactyle-Addons/main/eggs/DeskForge/node-setup.sh | sudo bash
+```
+
+Docker is restarted only if its config changed (running servers stop for a few seconds; start them again from the panel). Add `-s -- --no-restart` after `bash` to skip the restart,
+or `-s -- --revert` to undo everything.
+
 ## Node requirements (Steam and Minecraft multiplayer)
+
+(`node-setup.sh` does all of this for you.)
 
 - **Steam** needs user namespaces inside the container: `user.max_user_namespaces` > 0, `kernel.apparmor_restrict_unprivileged_userns=0`,
   a Docker seccomp profile that allows `unshare/clone/mount/...` (daemon `seccomp-profile`), and an AppArmor `docker-default` that allows mounts.
