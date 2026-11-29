@@ -20,6 +20,12 @@ elif command -v zypper >/dev/null 2>&1; then
 elif command -v xbps-install >/dev/null 2>&1; then
   xbps-install -Sy mesa-dri libEGL xcb-util-cursor zenity xz wget openjdk21-jre openjdk17-jre || true
 fi
+# nss_wrapper: lets start.sh give the container user a passwd entry when /etc/passwd is read-only (Wings ReadonlyRootfs). Best effort.
+if command -v apt-get >/dev/null 2>&1; then apt-get update >/dev/null 2>&1; apt-get install -y --no-install-recommends libnss-wrapper >/dev/null 2>&1; rm -rf /var/lib/apt/lists/*
+elif command -v dnf >/dev/null 2>&1; then dnf install -y nss_wrapper >/dev/null 2>&1; dnf clean all >/dev/null 2>&1
+elif command -v pacman >/dev/null 2>&1; then pacman -S --noconfirm --needed nss_wrapper >/dev/null 2>&1
+elif command -v zypper >/dev/null 2>&1; then zypper -n install libnss_wrapper >/dev/null 2>&1
+fi
 A=$(uname -m)
 U="https://github.com/PrismLauncher/PrismLauncher/releases/download/11.1.1/PrismLauncher-Linux-$A.AppImage"
 if command -v curl >/dev/null 2>&1; then curl -fsSL "$U" -o /tmp/prism.AppImage; else wget -q "$U" -O /tmp/prism.AppImage; fi
