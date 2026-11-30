@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Command Prompt (Windows)
+Exec=xfce4-terminal --hold -T "Windows Command Prompt" -e "winerun cmd"
+Icon=utilities-terminal
+Categories=Utility;

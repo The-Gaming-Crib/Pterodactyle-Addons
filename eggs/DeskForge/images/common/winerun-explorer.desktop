@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Windows File Explorer (Wine)
+Comment=Wine's built-in Windows desktop and file explorer
+Exec=xfce4-terminal --hold -T "Wine" -e "winerun explorer"
+Icon=folder-windows
+Categories=Utility;
