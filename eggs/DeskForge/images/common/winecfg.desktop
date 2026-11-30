@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Settings (winecfg)
+Comment=Wine configuration: Windows version, drives, graphics
+Exec=xfce4-terminal --hold -T "winecfg" -e "winerun winecfg"
+Icon=preferences-system
+Categories=Settings;

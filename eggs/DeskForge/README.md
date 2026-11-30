@@ -58,3 +58,11 @@ Every image includes Prism Launcher (Minecraft, imports CurseForge modpacks) wit
 ## Desktops
 
 Ubuntu images use an Ubuntu-style XFCE (Yaru theme, Ubuntu wallpaper, dock on the left). `Ubuntu 24.04 - GNOME` is the real Ubuntu desktop (experimental, heavy without a GPU; GNOME 26.04 is Wayland-only so there is no 26.04 GNOME). Other distros use XFCE only.
+
+## Windows-style desktop (Wine)
+Pick **Windows-style desktop (XFCE + Wine for .exe programs)** as the image. It is Ubuntu 24.04 with XFCE themed like Windows
+(bottom taskbar, Start menu, light theme, blue wallpaper), not real Windows. Real Windows needs KVM, which Oracle ARM VMs do not have.
+
+- Double-click an `.exe`/`.msi` in the file manager, or use the **Run Windows Program** icon on the desktop.
+- Wine is downloaded on first use. On ARM nodes it runs through FEX-Emu automatically (x86 emulation, also downloads the x86 rootfs on first run, ~1-2 GB); on x86 nodes it runs natively.
+- Steam and Prism are included as in the other images. Anti-cheat games and programs needing real Windows drivers will not work.

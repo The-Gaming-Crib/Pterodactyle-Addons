@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Run Windows Program
+Comment=Pick an .exe or .msi and run it with Wine
+Exec=winerun-open
+Icon=application-x-executable
+Categories=Utility;

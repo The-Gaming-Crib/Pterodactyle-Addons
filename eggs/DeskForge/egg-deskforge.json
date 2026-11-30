@@ -11,6 +11,7 @@
   "features": [],
   "docker_images": {
     "Ubuntu 26.04 - Ubuntu-style (XFCE)": "ghcr.io/the-gaming-crib/deskforge:ubuntu-26-xfce",
+    "Windows-style desktop (XFCE + Wine for .exe programs, experimental)": "ghcr.io/the-gaming-crib/deskforge:windows-xfce",
     "Ubuntu 24.04 - Ubuntu-style (XFCE)": "ghcr.io/the-gaming-crib/deskforge:ubuntu-24-xfce",
     "Ubuntu 24.04 - GNOME (real Ubuntu desktop, experimental, heavy)": "ghcr.io/the-gaming-crib/deskforge:ubuntu-24-gnome",
     "Ubuntu 22.04 - Ubuntu-style (XFCE)": "ghcr.io/the-gaming-crib/deskforge:ubuntu-22-xfce",
